@@ -1,0 +1,158 @@
+const en = {
+  skip: "Skip to content",
+  nav: {
+    intro: "Introduction",
+    work: "Selected work",
+    about: "About",
+    capabilities: "Capabilities",
+    education: "Education",
+    contact: "Contact",
+    menu: "Menu",
+    close: "Close",
+    theme: "Toggle dark mode",
+    language: "Switch language",
+  },
+  hero: {
+    meta: "Portfolio / 2026",
+    role: "Creative software engineer",
+    titleA: "Turning ideas",
+    titleB: "into",
+    titleAccent: "reality.",
+    lead: "I'm Khoi Cao, a Computer Science student in Ho Chi Minh City. I build full-stack apps and computer-vision tools, and I care how they look and feel as much as how they work.",
+    explore: "Explore my work",
+    cv: "Download CV",
+    status: "Available for collaboration",
+    scroll: "Scroll to explore",
+    location: "Ho Chi Minh City · Vietnam",
+    localTime: "Local time",
+    vinyl: {
+      play: "Play the record",
+      pause: "Pause the record",
+      speed: "Playback speed",
+      
+      cta: "Try this",
+      hint: "Tap the tonearm to drop the needle, and turn the dial to change the speed.",
+    },
+  },
+  work: {
+    label: "Selected work",
+    title: "Things I've",
+    titleAccent: "built.",
+    lead: "Four projects from the last year, from a power-grid operations app to a motion-capture pipeline. Most of them started as a fuzzy problem I had to pin down before writing any code.",
+    code: "Source code",
+    demo: "Live demo",
+    soon: "Ask me about this one",
+  },
+  projects: {
+    triagedesk: {
+      category: "Full-stack · ML",
+      description: "A support-ticket app where a text classifier suggests a category and an agent confirms or fixes it. The model's guess and the agent's decision are stored separately, so I can check how often the model gets it right.",
+    },
+    "v-aim": {
+      category: "ANH KHOI TECHNOLOGIES COMPANY LIMITED",
+      description: "A local desktop app that records markerless 3D motion from several cameras and exports FBX to Blender and Unreal. I optimised the processing pipeline for long recordings and cut the workflow from 4 steps to 1.",
+    },
+    appmeter: {
+      category: "Southern Power IT Company (SPCIT)",
+      description: "A web app for managing operating data of a 110kV power grid: substations, lines, transformers and metering points. I built 7 list-and-dashboard screens with shared components (server-side paging, column picker, Excel export) and 6 API controllers over 22 stored procedures.",
+    },
+    "hcmut-tutor": {
+      category: "Full-stack",
+      description: "A system for managing tutoring programs and study advisors. I built the homework and multiple-choice quiz modules and the separate flows for mentors and mentees, and shipped an MVP that covered what students and tutors asked for.",
+    },
+    "wine-quality": {
+      category: "Machine learning",
+      description: "A web platform that predicts wine quality from chemical and physical properties. I designed the architecture and sequence diagrams; an XGBoost model (R² = 0.57) runs in a near-real-time pipeline (about 1 s) simulating 6 production lines.",
+    },
+  },
+  about: {
+    label: "About",
+    title: "I enjoy the space between",
+    titleAccent: "logic",
+    titleB: "and creativity.",
+    paragraphs: [
+      "I study Computer Science at Ho Chi Minh City University of Technology. My favourite part of any project is when a plan on paper turns into something people can actually click on and use.",
+      "I usually start by making the problem smaller. I work out what's really needed, sketch the system, and ship the simplest version that works. After that I improve it based on what I measure, not what I assume.",
+      "Next I want to get better at interactive 3D on the web, and at building products where machine learning helps people make a call while they still make it themselves.",
+    ],
+    interestsLabel: "Currently curious about",
+    interests: ["Interactive 3D", "Computer vision", "Product design", "System architecture"],
+  },
+  capabilities: {
+    label: "Capabilities",
+    title: "What I",
+    titleAccent: "bring.",
+    usedIn: "Applied in",
+    items: [
+      {
+        title: "Engineering",
+        body: "Frontend and backend work, plus deciding how the APIs and services fit together.",
+        tools: ["TypeScript", "C#", "Python", "Angular", "React", "ASP.NET Core", "Node.js", "FastAPI"],
+        projects: ["appmeter", "hcmut-tutor"],
+      },
+      {
+        title: "Product development",
+        body: "Taking a list of requirements and turning it into an app people can use.",
+        tools: ["SQL Server", "PostgreSQL", "MySQL", "Git", "GitHub Actions"],
+        projects: ["appmeter", "wine-quality"],
+      },
+      {
+        title: "UI / UX",
+        body: "Designing screens and interactions, then checking that people can find their way around them.",
+        tools: ["PrimeNG", "Dashboards", "Shared components", "Responsive layout"],
+        projects: ["appmeter", "hcmut-tutor"],
+      },
+      {
+        title: "Creative technology",
+        body: "3D on the web and creative coding, mostly as small experiments.",
+        tools: ["Motion capture", "FBX export", "Blender", "Unreal"],
+        projects: ["v-aim"],
+      },
+    ],
+  },
+  education: {
+    label: "Education & experience",
+    title: "Where I've",
+    titleAccent: "learned.",
+    items: [
+      {
+        kind: "Education / 01",
+        period: "08/2023 — 10/2027 (expected)",
+        title: "Ho Chi Minh City University of Technology",
+        subtitle: "B.Eng. Computer Science",
+        body: "Fourth-year Computer Science student. Courses in data structures, databases and software engineering, most of them ending in a team project built from start to finish.",
+      },
+      {
+        kind: "Experience / 01",
+        period: "04/2026 — 08/2026",
+        title: "Full-Stack Intern, Software Technology Dept.",
+        subtitle: "Enterprise software",
+        body: "Worked on AppMeter, a web app for 110kV grid data: Angular dashboards on the frontend, an ASP.NET Core backend over SQL Server, and manual end-to-end testing across UI, API and database.",
+      },
+    ],
+  },
+  contact: {
+    label: "Contact",
+    titleA: "Have something",
+    titleAccent: "worth building?",
+    lead: "I'm open to internships, freelance work and collaborations. The fastest way to reach me is email.",
+    cta: "Say hello",
+    or: "Or send a short note",
+    elsewhere: "Elsewhere",
+    name: "Name",
+    email: "Email",
+    message: "Message",
+    send: "Send message",
+    sending: "Sending…",
+    sent: "Thanks, I'll get back to you soon.",
+    error: "That didn't send. Your message is still here, so you can try again or email me directly.",
+    required: "Please fill in your name, a valid email address and a message.",
+  },
+  footer: {
+    rights: "Designed & built by Khoi Cao",
+    top: "Back to top",
+  },
+};
+
+export type Dict = typeof en;
+export default en;

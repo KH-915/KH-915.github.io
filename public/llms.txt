@@ -1,0 +1,9 @@
+# Khoi Cao (Cao Anh Khôi)
+
+> Full-Stack developer and Computer Science student at Ho Chi Minh City University of Technology (HCMUT), Vietnam. Builds enterprise web apps (Angular, ASP.NET Core, SQL Server), computer-vision tools and machine-learning pipelines.
+
+## Links
+- [Portfolio](https://kh-915.github.io/): selected work, skills, education and experience
+- [CV (PDF)](https://kh-915.github.io/Khoi-Cao-CV.pdf)
+- [GitHub](https://github.com/KH-915)
+- [LinkedIn](https://linkedin.com/in/kh%C3%B4i-cao-anh-87a069448)
