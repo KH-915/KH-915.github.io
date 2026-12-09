@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactElement } from "react";
+import { hasWebGL } from "./ContactScene";
 import { projects, type Project } from "../data/projects";
 import { usePrefs } from "../providers/Preferences";
 import { Arrow } from "./Icon";
@@ -77,6 +78,8 @@ const DIAGRAMS: Record<Project["id"], ReactElement> = {
   ),
 };
 
+const VAimRig = lazy(() => import("./VAimRig"));
+
 function Cover({ project, index }: { project: Project; index: number }) {
   return (
     <div className="cover" aria-hidden="true">
@@ -144,7 +147,13 @@ function ProjectModal({ project, index, onClose }: { project: Project; index: nu
           {t.work.close}
           <span aria-hidden="true">&times;</span>
         </button>
-        <Cover project={project} index={index} />
+        {project.id === "v-aim" && hasWebGL() ? (
+          <Suspense fallback={<Cover project={project} index={index} />}>
+            <VAimRig />
+          </Suspense>
+        ) : (
+          <Cover project={project} index={index} />
+        )}
         <div className="modal-body">
           <div className="card-top mono">
             <span className="accent">{copy.category}</span>

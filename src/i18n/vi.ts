@@ -47,6 +47,12 @@ const vi: Dict = {
     close: "Đóng",
     ask: "Hỏi về dự án này",
   },
+  vaim: {
+    aria: "Khung nhìn 3D tương tác: một bộ xương được ba camera bao quanh.",
+    drag: "Kéo để xoay · bấm vào camera để chuyển",
+    zoom: "Thu phóng",
+    cam: "CAM",
+  },
   projects: {
     triagedesk: {
       category: "Full-stack · ML",
@@ -158,7 +164,7 @@ const vi: Dict = {
     required: "Vui lòng điền họ tên, một địa chỉ email hợp lệ và lời nhắn.",
   },
   footer: {
-    rights: "Thiết kế & phát triển bởi Khôi Cao",
+    rights: "Thiết kế & phát triển bởi Cao Anh Khôi",
     top: "Lên đầu trang",
   },
 };

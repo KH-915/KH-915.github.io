@@ -45,6 +45,12 @@ const en = {
     close: "Close",
     ask: "Ask about this project",
   },
+  vaim: {
+    aria: "Interactive 3D view: a skeleton surrounded by three cameras.",
+    drag: "Drag to orbit · click a camera to switch",
+    zoom: "Zoom",
+    cam: "CAM",
+  },
   projects: {
     triagedesk: {
       category: "Full-stack · ML",
@@ -156,7 +162,7 @@ const en = {
     required: "Please fill in your name, a valid email address and a message.",
   },
   footer: {
-    rights: "Designed & built by Khoi Cao",
+    rights: "Designed & built by Cao Anh Khôi",
     top: "Back to top",
   },
 };

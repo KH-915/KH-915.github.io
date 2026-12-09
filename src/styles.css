@@ -544,8 +544,8 @@ em {
 
 .section-header {
   display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr);
-  gap: 20px 24px;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 20px 32px;
   margin-bottom: clamp(40px, 5vw, 72px);
 }
 
@@ -1208,14 +1208,24 @@ html.has-custom-cursor select {
 .section-index {
   align-self: start;
   justify-self: start;
-  padding: 12px 14px;
+  justify-self: stretch;
+  gap: 10px;
+  padding: 16px 18px 18px;
   border-top: 0;
   background: var(--ink);
   color: var(--bg);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.25;
+  /* Hard offset shadow in the red: the block reads as a printed tab, not a caption. */
+  box-shadow: 6px 6px 0 var(--red);
 }
 
 .section-index .accent {
-  color: inherit;
+  color: var(--red);
+  font: 800 clamp(30px, 3vw, 40px) / 1 var(--font-display);
+  letter-spacing: 0;
 }
 
 /* About copy sits on a solid ink block; the shapes peek out from behind it. */
@@ -1514,5 +1524,91 @@ html.has-custom-cursor select {
   .modal,
   .modal::backdrop {
     animation: none;
+  }
+}
+
+/* V-AIM rig: 3D stage on the fixed dark cover colour, controls on the theme surface. */
+.vaim-stage {
+  position: relative;
+  aspect-ratio: 16 / 8;
+  background: #141414;
+}
+
+.vaim-host,
+.vaim-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.vaim-canvas {
+  cursor: grab;
+  touch-action: none;
+}
+
+.vaim-canvas:active {
+  cursor: grabbing;
+}
+
+.vaim-pov {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  border: 1px solid var(--red);
+  pointer-events: none;
+}
+
+.vaim-pov span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 6px;
+  background: var(--red);
+  color: var(--on-red);
+  font-size: 10px;
+}
+
+.vaim-hint {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  margin: 0;
+  color: var(--cover-ink);
+  opacity: 0.6;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.vaim-zoom {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--cover-ink);
+  font-size: 11px;
+}
+
+.vaim-zoom input {
+  width: min(160px, 30vw);
+  accent-color: var(--red);
+}
+
+@media (max-width: 560px) {
+  .vaim-stage {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (max-width: 1023px) {
+  .section-index {
+    justify-self: start;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    box-shadow: 4px 4px 0 var(--red);
   }
 }
