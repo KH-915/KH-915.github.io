@@ -149,6 +149,8 @@ export function Turntable() {
       s.last = now;
       const d = drag.current;
       if (d.active) {
+        // The needle is already in the lead-in groove: the record can't be pulled back any further, only forward.
+        if (d.wasPlaying && d.pos <= 0 && d.pending < 0) d.pending = 0;
         const v = dt > 0 ? d.pending / dt : 0;
         s.angle = (s.angle + d.pending) % 360;
         d.pending = 0;
