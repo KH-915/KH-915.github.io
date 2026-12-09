@@ -28,6 +28,10 @@ const ARM_LEN = Math.hypot(ARM_TIP.x - PIVOT.x, ARM_TIP.y - PIVOT.y);
 const ARM_ANGLE = (Math.atan2(ARM_TIP.y - PIVOT.y, ARM_TIP.x - PIVOT.x) * 180) / Math.PI;
 // Where the tip lands when parked (keep PARKED_DEG equal to `.tonearm.is-parked` in styles.css).
 const PARKED_DEG = -25;
+// The needle tracks inward as the song plays, at a constant rate over the track's full length
+// (progress = currentTime / duration, so the dial speed changes the time taken, not the path).
+// 15° ends the sweep at radius ~69, just outside the label.
+const TRACK_SWEEP_DEG = 15;
 const PARKED_TIP = (() => {
   const r = (PARKED_DEG * Math.PI) / 180;
   const vx = ARM_TIP.x - PIVOT.x;
@@ -44,25 +48,118 @@ export function Turntable() {
   // Counts every click, so the dial keeps turning the same way instead of unwinding on wrap-around.
   const [touched, setTouched] = useState(false);
   const [steps, setSteps] = useState(0);
+  const [progress, setProgress] = useState(0); // 0..1 through the track
   const speed = steps % RATES.length;
   const audioRef = useRef<HTMLAudioElement>(null);
 
   const vinylRef = useRef<SVGGElement>(null);
+  const armRef = useRef<SVGGElement>(null);
   const target = useRef(0);
   const spin = useRef({ angle: 0, vel: 0, raf: 0, last: 0 });
 
+  // Scratching: dragging the record turns it by hand and plays the track at the hand's speed,
+  // backwards too (Web Audio, since <audio> cannot play in reverse).
+  const drag = useRef({ active: false, id: -1, last: 0, pending: 0, pos: 0, dir: 0, wasPlaying: false });
+  const sound = useRef<{
+    ctx?: AudioContext;
+    gain?: GainNode;
+    fwd?: AudioBuffer;
+    rev?: AudioBuffer;
+    loading?: Promise<void>;
+    src?: AudioBufferSourceNode;
+  }>({});
+  const [grabbing, setGrabbing] = useState(false);
+
+  const prepareSound = () => {
+    const k = sound.current;
+    if (k.loading || typeof AudioContext === "undefined") return;
+    const ctx = new AudioContext();
+    k.ctx = ctx;
+    k.gain = ctx.createGain();
+    k.gain.connect(ctx.destination);
+    k.loading = fetch(TRACK)
+      .then((r) => r.arrayBuffer())
+      .then((b) => ctx.decodeAudioData(b))
+      .then((buf) => {
+        const rev = ctx.createBuffer(buf.numberOfChannels, buf.length, buf.sampleRate);
+        for (let c = 0; c < buf.numberOfChannels; c++) rev.copyToChannel(buf.getChannelData(c).slice().reverse(), c);
+        k.fwd = buf;
+        k.rev = rev;
+      })
+      .catch(() => {});
+  };
+
+  const stopSource = () => {
+    const k = sound.current;
+    try {
+      k.src?.stop();
+    } catch {
+      /* already stopped */
+    }
+    k.src?.disconnect();
+    k.src = undefined;
+  };
+
+  const startSource = (dir: number) => {
+    const k = sound.current;
+    const d = drag.current;
+    if (!k.ctx || !k.gain || !k.fwd || !k.rev) return;
+    stopSource();
+    const src = k.ctx.createBufferSource();
+    src.buffer = dir > 0 ? k.fwd : k.rev;
+    src.connect(k.gain);
+    src.start(0, dir > 0 ? d.pos : k.fwd.duration - d.pos);
+    k.src = src;
+    d.dir = dir;
+  };
+
+  // `rate` is the record's speed relative to normal playback; the sign is the direction.
+  const scratchAudio = (rate: number, dt: number) => {
+    const k = sound.current;
+    const d = drag.current;
+    if (!d.wasPlaying || !k.ctx || !k.gain || !k.fwd) return;
+    d.pos = Math.min(Math.max(d.pos + rate * dt, 0), k.fwd.duration);
+    // Scratched to the end of the groove: the song is over, so the needle lifts off like it does after a normal finish.
+    if (rate > 0 && d.pos >= k.fwd.duration - 0.05) {
+      d.wasPlaying = false;
+      d.pos = 0;
+      stopSource();
+      k.gain.gain.setTargetAtTime(0, k.ctx.currentTime, 0.01);
+      if (audioRef.current) audioRef.current.currentTime = 0;
+      setProgress(0);
+      setPlaying(false);
+      return;
+    }
+    // The needle rides the groove, so scratching drags it along the record too.
+    if (armRef.current) armRef.current.style.transform = `rotate(${((d.pos / k.fwd.duration) * TRACK_SWEEP_DEG).toFixed(2)}deg)`;
+    const mag = Math.min(Math.abs(rate), 4);
+    const dir = mag < 0.03 ? 0 : Math.sign(rate);
+    if (dir !== 0 && dir !== d.dir) startSource(dir);
+    const now = k.ctx.currentTime;
+    k.gain.gain.setTargetAtTime(dir === 0 ? 0 : 1, now, 0.015);
+    k.src?.playbackRate.setTargetAtTime(Math.max(mag, 0.0001), now, 0.02);
+  };
+
   // The record eases up to speed and coasts to a stop rather than snapping.
-  useEffect(() => {
-    target.current = playing && !reducedMotion ? BASE_DEG_PER_S * RATES[speed] : 0;
+  const ensureLoop = () => {
     const s = spin.current;
     if (s.raf) return;
     const tick = (now: number) => {
       const dt = Math.min((now - s.last) / 1000, 0.05);
       s.last = now;
-      s.vel += (target.current - s.vel) * (1 - Math.exp(-dt * 4));
-      s.angle = (s.angle + s.vel * dt) % 360;
+      const d = drag.current;
+      if (d.active) {
+        const v = dt > 0 ? d.pending / dt : 0;
+        s.angle = (s.angle + d.pending) % 360;
+        d.pending = 0;
+        s.vel += (v - s.vel) * (1 - Math.exp(-dt * 30));
+        scratchAudio(s.vel / BASE_DEG_PER_S, dt);
+      } else {
+        s.vel += (target.current - s.vel) * (1 - Math.exp(-dt * 4));
+        s.angle = (s.angle + s.vel * dt) % 360;
+      }
       vinylRef.current?.setAttribute("transform", `rotate(${s.angle} ${CX} ${CY})`);
-      if (target.current === 0 && s.vel < 0.1) {
+      if (!d.active && target.current === 0 && Math.abs(s.vel) < 0.1) {
         s.vel = 0;
         s.raf = 0;
         return;
@@ -71,15 +168,79 @@ export function Turntable() {
     };
     s.last = performance.now();
     s.raf = requestAnimationFrame(tick);
+  };
+
+  useEffect(() => {
+    target.current = playing && !reducedMotion ? BASE_DEG_PER_S * RATES[speed] : 0;
+    ensureLoop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, speed, reducedMotion]);
 
   useEffect(() => {
     const s = spin.current;
+    const k = sound.current;
     return () => {
       cancelAnimationFrame(s.raf);
       s.raf = 0; // a cancelled frame must not leave the loop looking "running" (StrictMode remounts)
+      drag.current.active = false;
+      stopSource();
+      k.ctx?.close().catch(() => {});
+      k.ctx = k.gain = k.fwd = k.rev = k.loading = undefined; // StrictMode remounts rebuild them
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const pointerAngle = (e: React.PointerEvent<SVGElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI;
+  };
+
+  const grab = (e: React.PointerEvent<SVGCircleElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const d = drag.current;
+    const audio = audioRef.current;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    d.active = true;
+    d.id = e.pointerId;
+    d.last = pointerAngle(e);
+    d.pending = 0;
+    d.dir = 0;
+    d.pos = audio?.currentTime ?? 0;
+    d.wasPlaying = playing; // the needle must be down for the hand to make any sound
+    audio?.pause(); // a held record stops the music; the hand now drives it
+    prepareSound();
+    sound.current.ctx?.resume().catch(() => {});
+    setTouched(true);
+    setGrabbing(true);
+    ensureLoop();
+  };
+
+  const move = (e: React.PointerEvent<SVGCircleElement>) => {
+    const d = drag.current;
+    if (!d.active || e.pointerId !== d.id) return;
+    const a = pointerAngle(e);
+    let delta = a - d.last;
+    if (delta > 180) delta -= 360;
+    else if (delta < -180) delta += 360;
+    d.pending += delta;
+    d.last = a;
+  };
+
+  const release = (e: React.PointerEvent<SVGCircleElement>) => {
+    const d = drag.current;
+    if (!d.active || e.pointerId !== d.id) return;
+    d.active = false;
+    setGrabbing(false);
+    sound.current.gain?.gain.setTargetAtTime(0, sound.current.ctx?.currentTime ?? 0, 0.01);
+    stopSource();
+    const audio = audioRef.current;
+    if (audio) {
+      if (d.wasPlaying) {
+        if (sound.current.fwd) audio.currentTime = d.pos;
+        audio.play().catch(() => setPlaying(false));
+      }
+    }
+  };
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = RATES[speed];
@@ -93,6 +254,7 @@ export function Turntable() {
   // Playing starts from the click itself, which is what lets the browser allow sound.
   const toggle = () => {
     setTouched(true);
+    prepareSound();
     const audio = audioRef.current;
     if (playing) {
       audio?.pause();
@@ -167,6 +329,18 @@ export function Turntable() {
             <circle cx={CX} cy={CY} r="5" fill="#0c0c0c" stroke="#f6f6f6" strokeWidth="1.6" />
           </g>
           <circle cx={CX} cy={CY} r={REC_R} fill="url(#tt-gloss)" pointerEvents="none" />
+          {/* Drag the record to scratch it. */}
+          <circle
+            className={`scratch-pad${grabbing ? " is-grabbing" : ""}`}
+            cx={CX}
+            cy={CY}
+            r={REC_R}
+            fill="transparent"
+            onPointerDown={grab}
+            onPointerMove={move}
+            onPointerUp={release}
+            onPointerCancel={release}
+          />
 
           {/* Speed dial: the ring turns so the chosen mark sits under the fixed pointer. */}
           <circle cx={KNOB.x} cy={KNOB.y} r="26" fill="#0c0c0c" filter="url(#tt-soft-sm)" />
@@ -180,7 +354,7 @@ export function Turntable() {
                 y={KNOB.y + d.dy * 18}
                 textAnchor="middle"
                 dominantBaseline="central"
-                style={{ transform: `rotate(${90 * steps}deg)` }}
+                style={{ transform: `rotate(${Math.round((Math.atan2(d.dx, -d.dy) * 180) / Math.PI) + 180}deg)` }}
               >
                 {d.label}
               </text>
@@ -200,9 +374,15 @@ export function Turntable() {
           </g>
 
           {/* Tonearm: parked off the record when paused, lowered onto it when playing. Drawn along +x. */}
-          <g className={`tonearm${playing ? "" : " is-parked"}`} onClick={toggle} filter="url(#tt-soft-sm)">
+          <g
+            ref={armRef}
+            className={`tonearm${playing ? "" : " is-parked"}${grabbing ? " is-scratching" : ""}`}
+            style={playing ? { transform: `rotate(${(progress * TRACK_SWEEP_DEG).toFixed(2)}deg)` } : undefined}
+            onClick={toggle}
+            filter="url(#tt-soft-sm)"
+          >
             <g transform={`translate(${PIVOT.x} ${PIVOT.y}) rotate(${ARM_ANGLE.toFixed(2)})`}>
-              <line x1="0" y1="0" x2={ARM_LEN} y2="0" stroke="transparent" strokeWidth="30" strokeLinecap="round" />
+              <line x1="0" y1="0" x2={ARM_LEN} y2="0" stroke="transparent" strokeWidth="12" strokeLinecap="round" />
               {/* Counterweight with grip rings and a red band */}
               <rect x="-38" y="-10" width="26" height="20" rx="3" fill="#a9a9a9" stroke="#171717" strokeWidth="1" />
               <path d="M-33 -10V10M-27 -10V10M-21 -10V10" stroke="#5a5a5a" strokeWidth="1.2" />
@@ -247,7 +427,19 @@ export function Turntable() {
           aria-label={`${v.speed}: ${RATES[speed]}×`}
         />
       </div>
-      <audio ref={audioRef} src={TRACK} preload="none" onEnded={() => setPlaying(false)} />
+      <audio
+        ref={audioRef}
+        src={TRACK}
+        preload="none"
+        onTimeUpdate={(e) => {
+          const a = e.currentTarget;
+          if (!drag.current.active && a.duration) setProgress(a.currentTime / a.duration);
+        }}
+        onEnded={() => {
+          setPlaying(false);
+          setProgress(0);
+        }}
+      />
       <p className="tt-hint mono muted">{v.hint}</p>
     </>
   );

@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { projects, type Project } from "../data/projects";
 import { usePrefs } from "../providers/Preferences";
 import { Arrow } from "./Icon";
@@ -88,15 +88,13 @@ function Cover({ project, index }: { project: Project; index: number }) {
   );
 }
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
+function ProjectCard({ project, index, onOpen }: { project: Project; index: number; onOpen: (el: HTMLElement) => void }) {
   const { t } = usePrefs();
   const copy = t.projects[project.id];
-  const external = project.links?.demo ?? project.links?.github;
-  const href = external ?? "#contact";
 
   return (
     <li id={`project-${project.id}`} className={`card card-${project.size}`} data-reveal data-cursor="project">
-      <a href={href} {...(external && { target: "_blank", rel: "noreferrer" })} className="card-inner">
+      <button type="button" className="card-inner" aria-haspopup="dialog" onClick={(e) => onOpen(e.currentTarget)}>
         <Cover project={project} index={index} />
         <div className="card-body">
           <div className="card-top mono">
@@ -104,31 +102,103 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             <span>{project.year}</span>
           </div>
           <h3 className="h3">{project.title}</h3>
-          <p className="muted">{copy.description}</p>
+          <p className="muted">{copy.summary}</p>
           <p className="tags mono">{project.technologies.join(" · ")}</p>
           <p className="card-link mono">
-            {project.links?.demo ? t.work.demo : project.links?.github ? t.work.code : t.work.soon}
-            <Arrow dir={external ? "out" : "right"} />
+            {t.work.details}
+            <Arrow dir="right" />
           </p>
         </div>
-      </a>
+      </button>
     </li>
+  );
+}
+
+/** Native <dialog>: focus trap, Esc to close and an inert background come from the browser. */
+function ProjectModal({ project, index, onClose }: { project: Project; index: number; onClose: () => void }) {
+  const { t } = usePrefs();
+  const ref = useRef<HTMLDialogElement>(null);
+  const copy = t.projects[project.id];
+
+  useEffect(() => {
+    const dialog = ref.current!;
+    if (!dialog.open) dialog.showModal();
+    window.dispatchEvent(new Event("modal-open"));
+    const prev = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = prev;
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      className="modal"
+      aria-labelledby="modal-title"
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className="modal-panel">
+        <button type="button" className="modal-close mono" onClick={onClose} autoFocus>
+          {t.work.close}
+          <span aria-hidden="true">&times;</span>
+        </button>
+        <Cover project={project} index={index} />
+        <div className="modal-body">
+          <div className="card-top mono">
+            <span className="accent">{copy.category}</span>
+            <span>{project.year}</span>
+          </div>
+          <h3 className="h3" id="modal-title">{project.title}</h3>
+          <p>{copy.description}</p>
+          <p className="tags mono">{project.technologies.join(" · ")}</p>
+          <div className="modal-actions">
+            {project.links?.demo && (
+              <a className="btn btn-primary" href={project.links.demo} target="_blank" rel="noreferrer">
+                {t.work.demo} <Arrow dir="out" />
+              </a>
+            )}
+            {project.links?.github && (
+              <a className="btn btn-ghost" href={project.links.github} target="_blank" rel="noreferrer">
+                {t.work.code} <Arrow dir="out" />
+              </a>
+            )}
+            <a className="btn btn-ghost" href="#contact" onClick={onClose}>
+              {t.work.ask} <Arrow dir="right" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </dialog>
   );
 }
 
 export function Work() {
   const { t } = usePrefs();
+  const [open, setOpen] = useState<number | null>(null);
+  const trigger = useRef<HTMLElement | null>(null);
+  const featured = projects.filter((p) => p.featured);
+
+  const openAt = (i: number, el: HTMLElement) => {
+    trigger.current = el;
+    setOpen(i);
+  };
+  const close = () => {
+    setOpen(null);
+    trigger.current?.focus();
+  };
+
   return (
     <section id="work" className="section">
       <div className="container">
         <SectionHeader index={2} label={t.work.label} title={t.work.title} accent={t.work.titleAccent} lead={t.work.lead} />
         <ul className="project-grid">
-          {projects
-            .filter((p) => p.featured)
-            .map((p, i) => (
-              <ProjectCard key={p.id} project={p} index={i} />
-            ))}
+          {featured.map((p, i) => (
+            <ProjectCard key={p.id} project={p} index={i} onOpen={(el) => openAt(i, el)} />
+          ))}
         </ul>
+        {open !== null && <ProjectModal project={featured[open]} index={open} onClose={close} />}
       </div>
     </section>
   );

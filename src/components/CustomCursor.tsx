@@ -66,11 +66,27 @@ export function CustomCursor() {
     const onLeave = () => setVisible(false);
     const onDown = () => setState((s) => (s === "native" ? s : "drag"));
 
+    // Top-layer elements stack in the order they were shown, so re-show the cursor
+    // whenever a modal opens to keep it on top.
+    const raise = () => {
+      const el = ref.current as (HTMLDivElement & { showPopover?: () => void; hidePopover?: () => void }) | null;
+      if (!el?.showPopover) return;
+      try {
+        if (el.matches(":popover-open")) el.hidePopover?.();
+        el.showPopover();
+      } catch {
+        /* unsupported: cursor stays under the modal */
+      }
+    };
+    raise();
+    window.addEventListener("modal-open", raise);
+
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown);
     document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
       document.documentElement.classList.remove("has-custom-cursor");
+      window.removeEventListener("modal-open", raise);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       document.documentElement.removeEventListener("pointerleave", onLeave);
@@ -83,7 +99,7 @@ export function CustomCursor() {
   const offset = state === "pointer" || state === "drag" ? "-8px" : "0px";
 
   return (
-    <div ref={ref} className="cursor" aria-hidden="true" style={{ opacity: show ? 1 : 0 }}>
+    <div ref={ref} className="cursor" {...{ popover: "manual" }} aria-hidden="true" style={{ opacity: show ? 1 : 0 }}>
       <div style={{ marginLeft: offset }}>{state !== "native" && <Sprite rows={SPRITES[state]} />}</div>
     </div>
   );
