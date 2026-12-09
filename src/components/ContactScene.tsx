@@ -3,7 +3,7 @@ import { useMediaQuery } from "../hooks";
 
 const HeroScene = lazy(() => import("./HeroScene"));
 
-function hasWebGL() {
+export function hasWebGL() {
   try {
     const c = document.createElement("canvas");
     return !!(c.getContext("webgl2") || c.getContext("webgl"));
