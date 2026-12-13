@@ -34,7 +34,7 @@ const en = {
     photoAlt: "Portrait of Khoi Cao wearing glasses and a backwards red cap",
     nameB: "KHÔI",
     meta: "Portfolio / 2026",
-    role: "Creative software engineer",
+    role: "Freelance Web Developer & Digital Solutions",
     titleA: "Turning ideas",
     titleB: "into",
     titleAccent: "reality.",

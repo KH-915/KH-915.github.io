@@ -28,7 +28,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() =>
     document.documentElement.dataset.theme === "dark" ? "dark" : "light",
   );
-  const [lang, setLang] = useState<Lang>(() => (document.documentElement.lang === "vi" ? "vi" : "en"));
+  const [lang, setLang] = useState<Lang>(() => (document.documentElement.lang === "en" ? "en" : "vi"));
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

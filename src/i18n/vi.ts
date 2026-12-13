@@ -36,7 +36,7 @@ const vi: Dict = {
     photoAlt: "Chân dung",
     nameB: "KHÔI",
     meta: "Portfolio / 2026",
-    role: "Kỹ sư phần mềm",
+    role: "Freelance Web Developer & Giải pháp số",
     titleA: "Biến ý tưởng",
     titleB: "thành",
     titleAccent: "hiện thực.",
