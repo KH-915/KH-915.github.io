@@ -1,17 +1,40 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePrefs } from "../providers/Preferences";
 import { Arrow } from "./Icon";
 import { IdCard } from "./IdCard";
 
 /** Full-screen ID card modal laid over the home page on every load (no route or hash change); "Continue" runs the red wipe. */
 export function Intro() {
-  const { t } = usePrefs();
+  const { t, lang, toggleLang } = usePrefs();
   const [open, setOpen] = useState(true);
   // idle -> fill: the button reddens, red grows from it over the page, and 0.1 s later a hole opens from the same point and uncovers the home page
   const [phase, setPhase] = useState<"idle" | "fill">("idle");
   const fill = useRef<HTMLDivElement>(null);
   const root_ = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const langBtn = useRef<HTMLButtonElement>(null);
+
+  // Sit exactly over the navbar's language chip (laid out underneath), so it does not jump when the intro closes.
+  useLayoutEffect(() => {
+    const place = () => {
+      const r = document.querySelector(".navbar .chip")?.getBoundingClientRect();
+      const el = langBtn.current;
+      if (!r || !el) return;
+      el.style.left = `${r.left}px`;
+      el.style.top = `${r.top}px`;
+    };
+    place();
+    // The navbar's controls shift once web fonts load, so follow them.
+    const target = document.querySelector(".navbar .nav-controls");
+    const ro = target ? new ResizeObserver(place) : null;
+    if (target) ro?.observe(target);
+    document.fonts?.ready.then(place);
+    window.addEventListener("resize", place);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", place);
+    };
+  }, [open, lang]);
 
   useEffect(() => {
     if (!open) return;
@@ -69,6 +92,9 @@ export function Intro() {
       aria-label={t.intro.aria}
       onKeyDown={(e) => e.key === "Escape" && dismiss()}
     >
+      <button ref={langBtn} type="button" className="chip intro-lang" onClick={toggleLang} aria-label={t.nav.language}>
+        <span className={lang === "en" ? "is-on" : ""}>EN</span>/<span className={lang === "vi" ? "is-on" : ""}>VI</span>
+      </button>
       <IdCard
         className="id-wrap--intro"
         action={

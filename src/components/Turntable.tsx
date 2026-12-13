@@ -324,7 +324,7 @@ export function Turntable() {
               <path id="label-ring" d={`M${CX - RING_R} ${CY} a${RING_R} ${RING_R} 0 1 1 ${RING_R * 2} 0 a${RING_R} ${RING_R} 0 1 1 ${-RING_R * 2} 0`} />
             </defs>
             <text className="vinyl-ring">
-              <textPath href="#label-ring">PORTFOLIO · 2026 · CREATIVE SOFTWARE ENGINEER ·</textPath>
+              <textPath href="#label-ring">PORTFOLIO · 2026 · FREELANCE WEB DEVELOPER ·</textPath>
             </text>
             <text className="vinyl-name" x={CX} y={CY + 26} textAnchor="middle">KHOI CAO</text>
             {/* Spindle hole: white rim, black inside. The name sits below it. */}

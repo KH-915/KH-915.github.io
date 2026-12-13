@@ -2280,3 +2280,22 @@ html.has-custom-cursor select {
 @media (max-width: 767px) {
   .triage-stage { aspect-ratio: 2 / 1; }
 }
+
+/* Language chip on the intro stage: the navbar chip, placed over its twin by Intro.tsx and pinned to a dark look in both themes */
+.intro-lang {
+  position: fixed;
+  z-index: 1;
+  background: #1c1c1c;
+  border-color: #2e2e2e;
+  color: #a3a3a3;
+}
+
+.intro-lang:hover {
+  border-color: #2e2e2e;
+  color: #f2f2f2;
+}
+
+.intro-lang:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
