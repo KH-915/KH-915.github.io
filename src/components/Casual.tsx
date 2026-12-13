@@ -14,8 +14,8 @@ export function Casual() {
           <i className="casual-half" aria-hidden="true" />
           <img
             src={`${import.meta.env.BASE_URL}img/khoi-casual.webp`}
-            width={525}
-            height={1000}
+            width={561}
+            height={1036}
             alt={t.casual.alt}
             loading="lazy"
             decoding="async"

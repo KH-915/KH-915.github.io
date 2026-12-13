@@ -2168,11 +2168,8 @@ html.has-custom-cursor select {
   height: auto;
   transform-origin: 50% 100%;
   transition: transform 500ms var(--ease);
-  /* Sticker rim: a white outline built from offset copies, then a soft drop shadow. */
-  filter:
-    drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff)
-    drop-shadow(3.5px 3.5px 0 #fff) drop-shadow(-3.5px 3.5px 0 #fff) drop-shadow(3.5px -3.5px 0 #fff) drop-shadow(-3.5px -3.5px 0 #fff)
-    drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3));
+  /* The white sticker rim is baked into the image (rounded outline); only the soft shadow is live. */
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3));
 }
 
 .casual-figure:hover img {
