@@ -40,10 +40,13 @@ function Banner() {
   return (
     <div ref={ref} className="hero-banner">
       <div className="hero-banner-inner">
-        <p className="hero-banner-name display">
-          <span>{t.hero.nameA}</span>
-          <em>{t.hero.nameB}</em>
-        </p>
+        <div className="hero-banner-text">
+          <p className="hero-banner-name display">
+            <span>{t.hero.nameA}</span>
+            <em>{t.hero.nameB}</em>
+          </p>
+          <p className="hero-banner-role">{t.hero.role}</p>
+        </div>
         <div className="float-photo">
           <div className="float-bob">
             <div className="float-spin">
@@ -77,8 +80,6 @@ export function Hero() {
         <div className="hero-copy">
           <p className="hero-meta mono">
             <span>{t.hero.meta}</span>
-            <span className="dot" aria-hidden="true" />
-            <span>{t.hero.role}</span>
           </p>
           <h1 className="display hero-title">
             <span className="line"><span>{t.hero.titleA}</span></span>{" "}
