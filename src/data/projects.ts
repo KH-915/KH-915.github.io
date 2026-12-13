@@ -7,6 +7,8 @@ export type Project = {
   technologies: string[];
   links?: { demo?: string; github?: string };
   featured: boolean;
+  /** Temporarily taken off the page without deleting the entry. */
+  hidden?: boolean;
   /** Grid span on desktop: wide cards take 7 of 12 columns. */
   size: "wide" | "narrow";
 };
@@ -26,6 +28,7 @@ export const projects: Project[] = [
     year: "2026",
     technologies: ["React", "TypeScript", "Python"],
     featured: true,
+    hidden: true,
     size: "narrow",
   },
   {
@@ -50,7 +53,7 @@ export const projects: Project[] = [
     year: "2026",
     technologies: ["React", "TypeScript", "Node.js", "PostgreSQL", "Python", "FastAPI"],
     links: { github: "https://github.com/KH-915/triagedesk" },
-    featured: false,
+    featured: true,
     size: "narrow",
   },
 ];

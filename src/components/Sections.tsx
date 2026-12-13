@@ -36,6 +36,7 @@ export function About() {
 }
 
 const projectTitle = (id: string) => projects.find((p) => p.id === id)?.title ?? id;
+const isShown = (id: string) => !projects.find((p) => p.id === id)?.hidden;
 
 export function Capabilities() {
   const { t } = usePrefs();
@@ -54,12 +55,14 @@ export function Capabilities() {
                   <li key={tool} className="pill">{tool}</li>
                 ))}
               </ul>
-              <p className="cap-used mono">
-                <span className="muted">{t.capabilities.usedIn}</span>
-                {c.projects.map((id) => (
-                  <a key={id} href={`#project-${id}`}>{projectTitle(id)}</a>
-                ))}
-              </p>
+              {c.projects.some(isShown) && (
+                <p className="cap-used mono">
+                  <span className="muted">{t.capabilities.usedIn}</span>
+                  {c.projects.filter(isShown).map((id) => (
+                    <a key={id} href={`#project-${id}`}>{projectTitle(id)}</a>
+                  ))}
+                </p>
+              )}
             </li>
           ))}
         </ul>

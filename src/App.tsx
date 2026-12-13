@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import { CustomCursor } from "./components/CustomCursor";
+import { Intro } from "./components/Intro";
+import { Casual } from "./components/Casual";
 import { Hero } from "./components/Hero";
 import { Navbar } from "./components/Navbar";
 import { About, Capabilities, Contact, Education, Footer } from "./components/Sections";
@@ -27,6 +29,7 @@ export default function App() {
 
   return (
     <>
+      <Intro />
       <a href="#main" className="skip-link">{t.skip}</a>
       <ScrollProgress />
       <Navbar />
@@ -38,6 +41,7 @@ export default function App() {
         <Education />
         <Contact />
       </main>
+      <Casual />
       <Footer />
       <CustomCursor />
     </>

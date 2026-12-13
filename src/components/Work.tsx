@@ -3,6 +3,7 @@ import { hasWebGL } from "./ContactScene";
 import { projects, type Project } from "../data/projects";
 import { usePrefs } from "../providers/Preferences";
 import { Arrow } from "./Icon";
+import { TriagePipeline } from "./TriagePipeline";
 import { SectionHeader } from "./SectionHeader";
 
 /**
@@ -151,6 +152,8 @@ function ProjectModal({ project, index, onClose }: { project: Project; index: nu
           <Suspense fallback={<Cover project={project} index={index} />}>
             <VAimRig />
           </Suspense>
+        ) : project.id === "triagedesk" ? (
+          <TriagePipeline />
         ) : (
           <Cover project={project} index={index} />
         )}
@@ -187,7 +190,7 @@ export function Work() {
   const { t } = usePrefs();
   const [open, setOpen] = useState<number | null>(null);
   const trigger = useRef<HTMLElement | null>(null);
-  const featured = projects.filter((p) => p.featured);
+  const featured = projects.filter((p) => p.featured && !p.hidden);
 
   const openAt = (i: number, el: HTMLElement) => {
     trigger.current = el;

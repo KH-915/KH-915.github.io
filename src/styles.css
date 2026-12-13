@@ -8,6 +8,8 @@
   --red: #d92332;
   --on-red: #ffffff;
   --tone: #dcdcdc;
+  --grad-mid: #cf3f8a;
+  --grad-end: #b48cf2;
   /* Project covers stay dark in both themes. */
   --cover-bg: #171717;
   --cover-ink: #f2f2f2;
@@ -34,6 +36,8 @@
   --border: #2e2e2e;
   --red: #ef3b4a;
   --tone: #2c2c2c;
+  --grad-mid: #bf3a85;
+  --grad-end: #9a74e0;
   --nav-bg: rgba(18, 18, 18, 0.82);
   --cover-bg: #1f1f1f;
   color-scheme: dark;
@@ -373,8 +377,161 @@ em {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
+  padding: 72px 0 32px;
+}
+
+/* Name and a floating, slowly turning ID photo, centred as one group. --p (0 to 1) is how far it has scrolled away (set from Hero.tsx). */
+.hero-banner {
+  --p: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(420px, 72svh, 720px);
+  margin: 0 var(--gutter) clamp(24px, 4vw, 56px);
+}
+
+.hero-banner-inner {
+  display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 104px 0 32px;
+  gap: clamp(32px, 7vw, 112px);
+  opacity: calc(1 - var(--p) * 1.4);
+  transform: translateY(calc(var(--p) * -40px));
+}
+
+.hero-banner-name {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: clamp(52px, 10vw, 170px);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  animation: settle 800ms 120ms var(--ease) both;
+}
+
+.hero-banner-name em {
+  font-style: normal;
+  color: var(--red);
+}
+
+.float-photo {
+  position: relative;
+  flex: none;
+  container-type: inline-size;
+  /* The photo is uncropped at 140 x 140 px (70% of its 200 px original): frame = 140 + 8 + 8 wide, 8 + 140 + 31 tall. */
+  width: 156px;
+  perspective: 1000px;
+  animation: settle 900ms 80ms var(--ease) both;
+}
+
+.float-bob {
+  animation: float-bob 4.8s ease-in-out infinite;
+}
+
+.float-spin {
+  --ft: 2cqw;
+  position: relative;
+  height: 179px;
+  transform-style: preserve-3d;
+  animation: float-spin 16s linear infinite;
+  /* Holds the front pose until the intro's Continue is clicked (Intro.tsx sets data-intro="done"). */
+  animation-play-state: paused;
+}
+
+html[data-intro="done"] .float-spin {
+  animation-play-state: running;
+}
+
+.pixel-items {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: calc(1 - var(--p) * 1.4);
+}
+
+.pixel-items canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.float-face {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 8px 8px 31px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.float-front {
+  transform: translateZ(calc(var(--ft) / 2));
+  box-shadow: 0 1px 0 #fff inset;
+}
+
+.float-front img {
+  display: block;
+  width: 140px;
+  height: 140px;
+  outline: 1px solid #e0e0e0;
+  outline-offset: -1px;
+}
+
+.float-back {
+  transform: rotateY(180deg) translateZ(calc(var(--ft) / 2));
+}
+
+.float-back::after {
+  content: "";
+  position: absolute;
+  right: 8cqw;
+  bottom: 8cqw;
+  width: 6cqw;
+  height: 6cqw;
+  background: var(--red);
+}
+
+.float-slice {
+  position: absolute;
+  inset: 0;
+  background: #dcdde0;
+}
+
+.float-shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -28px;
+  height: 14px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 38%, transparent);
+  filter: blur(8px);
+  animation: float-shadow 4.8s ease-in-out infinite;
+}
+
+@keyframes float-bob {
+  50% { transform: translateY(-14px); }
+}
+
+@keyframes float-shadow {
+  50% { transform: scale(0.82); opacity: 0.55; }
+}
+
+@keyframes float-spin {
+  to { transform: rotateY(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-bob,
+  .float-spin,
+  .float-shadow {
+    animation: none;
+  }
 }
 
 .hero-grid {
@@ -1075,8 +1232,24 @@ html.has-custom-cursor select {
 @media (max-width: 767px) {
   .hero {
     min-height: auto;
-    padding-top: 88px;
+    padding-top: 72px;
   }
+
+  .hero-banner {
+    min-height: clamp(460px, 80svh, 640px);
+  }
+
+  .hero-banner-inner {
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .hero-banner-name {
+    font-size: clamp(52px, 19vw, 110px);
+    align-items: center;
+    text-align: center;
+  }
+
 
   /* Phones: the player sits wide and centred right under the headline. */
   .hero-copy {
@@ -1611,4 +1784,502 @@ html.has-custom-cursor select {
     padding: 12px 16px;
     box-shadow: 4px 4px 0 var(--red);
   }
+}
+
+/* ---------- Intro ID card ---------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 24px max(16px, env(safe-area-inset-left, 0px));
+  overflow: hidden;
+  /* Black stage with a faint red holographic sheen, the same in both themes. */
+  background:
+    radial-gradient(55% 45% at 50% 58%, rgba(239, 59, 74, 0.2), transparent 70%),
+    radial-gradient(40% 35% at 78% 22%, rgba(150, 90, 255, 0.12), transparent 70%),
+    #060608;
+  color: #f2f2f2;
+}
+
+.intro::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: conic-gradient(from 200deg at 50% 55%, rgba(239, 59, 74, 0.1), rgba(150, 90, 255, 0.08), rgba(255, 140, 170, 0.1), rgba(239, 59, 74, 0.1));
+  filter: blur(60px);
+  animation: holo 18s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes holo {
+  to { transform: rotate(360deg); }
+}
+
+.intro.is-busy {
+  pointer-events: none;
+  /* A hole that grows from the Continue button (--hole is animated from Intro.tsx). */
+  -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent var(--hole), #000 calc(var(--hole) + 1.5px));
+  mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent var(--hole), #000 calc(var(--hole) + 1.5px));
+}
+
+/* Red that grows out of the Continue button (clip-path is driven from Intro.tsx). */
+.id-fill {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: var(--red);
+  clip-path: circle(0px at 50% 50%);
+  pointer-events: none;
+}
+
+@property --hole {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.id-wrap {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  display: grid;
+  gap: 24px;
+}
+
+.id-wrap--intro {
+  width: min(100%, 520px);
+  animation: id-in 900ms var(--ease) both;
+}
+
+/* Registered so the angles animate; the transform and the hologram both read them, so they stay in step. */
+@property --ry {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --rx {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.id-card {
+  /* A real ID-1 card is 85.6 mm wide and 0.76 mm thick: 0.76 / 85.6 of the width. */
+  --t: calc(0.76 / 85.6 * 100cqw);
+  --ry: 0deg;
+  --rx: 0deg;
+  position: relative;
+  aspect-ratio: 1.6;
+  transform-style: preserve-3d;
+  transform: perspective(1400px) rotateX(var(--rx)) rotateY(var(--ry));
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.id-card.is-easing {
+  transition: --ry 900ms cubic-bezier(0.34, 1.35, 0.5, 1), --rx 900ms cubic-bezier(0.34, 1.35, 0.5, 1);
+}
+
+.id-card.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.id-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 5cqw;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 0 60px -10px rgba(239, 59, 74, 0.35), 0 30px 50px -20px rgba(0, 0, 0, 0.8);
+}
+
+.id-front {
+  transform: translateZ(calc(var(--t) / 2));
+  background: var(--surface);
+  border: 1px solid var(--ink);
+}
+
+.id-front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(115deg, transparent 55%, color-mix(in srgb, var(--red) 9%, transparent) 100%);
+}
+
+/* Back: brushed silver with a magnetic stripe and a hologram patch. */
+.id-back {
+  transform: rotateY(180deg) translateZ(calc(var(--t) / 2));
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 1px, rgba(0, 0, 0, 0.03) 1px 3px),
+    linear-gradient(135deg, #eceef1 0%, #bcc1c8 40%, #e4e7eb 62%, #aab0b8 100%);
+  border: 1px solid #8b9099;
+}
+
+/* The card's rim: rounded slices through the thickness, so it reads as a solid slab with curved corners. */
+.id-slice {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 5cqw;
+  background: #d9dce1;
+}
+
+/* A soft reflection sliding across the silver as the card turns. */
+.id-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent calc(25% + sin(var(--ry)) * 45%), rgba(255, 255, 255, 0.35) calc(45% + sin(var(--ry)) * 45%), transparent calc(65% + sin(var(--ry)) * 45%));
+  pointer-events: none;
+}
+
+.id-back i {
+  position: absolute;
+  display: block;
+}
+
+.id-stripe {
+  left: 0;
+  right: 0;
+  top: 9cqw;
+  height: 11cqw;
+  background: #111;
+}
+
+.id-holo {
+  left: 7cqw;
+  bottom: 8cqw;
+  width: 16cqw;
+  height: 11cqw;
+  border-radius: 1.6cqw;
+  /* Holographic foil: the colours turn, the glare sweeps across and the hue drifts as the card's angle changes. */
+  background:
+    linear-gradient(110deg, transparent calc(30% + sin(var(--ry)) * 55%), rgba(255, 255, 255, 0.8) calc(48% + sin(var(--ry)) * 55%), transparent calc(66% + sin(var(--ry)) * 55%)),
+    conic-gradient(from calc(30deg + var(--ry) * 1.6) at 50% 50%, #ef3b4a, #ff9ab0, #9a74e0, #6fa8ff, #ff7a8a, #ef3b4a);
+  filter: hue-rotate(calc(sin(var(--ry)) * 45deg));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.id-back-circle {
+  right: -6cqw;
+  bottom: -6cqw;
+  width: 17cqw;
+  height: 17cqw;
+  border-radius: 50%;
+  background: #d92332;
+}
+
+.id-back-half {
+  right: 12cqw;
+  bottom: 0;
+  width: 10cqw;
+  height: 5cqw;
+  border-radius: 10cqw 10cqw 0 0;
+  background: #171717;
+}
+
+.id-shapes i {
+  position: absolute;
+  z-index: -1;
+  display: block;
+}
+
+.id-circle {
+  left: -6cqw;
+  bottom: -6cqw;
+  width: 17cqw;
+  height: 17cqw;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.id-half {
+  left: 12cqw;
+  bottom: 0;
+  width: 10cqw;
+  height: 5cqw;
+  border-radius: 10cqw 10cqw 0 0;
+  background: var(--ink);
+}
+
+.id-info {
+  position: absolute;
+  left: 7cqw;
+  top: 8cqw;
+  right: 44cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 5cqw;
+}
+
+.id-field {
+  display: grid;
+  gap: 1.2cqw;
+}
+
+.id-field small {
+  font-size: 2.5cqw;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.id-field strong {
+  font: 700 7.6cqw/0.98 var(--font-label);
+  text-transform: uppercase;
+}
+
+.id-dob strong {
+  font-size: 6.2cqw;
+  font-variant-numeric: tabular-nums;
+}
+
+.id-study strong {
+  font: 600 3.1cqw/1.35 var(--font-body);
+  text-transform: none;
+}
+
+.id-photo {
+  position: absolute;
+  right: 7cqw;
+  top: 8cqw;
+  width: 26cqw;
+  margin: 0;
+  padding: 1.5cqw 1.5cqw 4.6cqw;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  box-shadow: 0 10px 18px -8px rgba(0, 0, 0, 0.45);
+  transform: rotate(2.5deg);
+}
+
+.id-pic {
+  aspect-ratio: 1 / 1.1;
+  overflow: hidden;
+  outline: 1px solid #e0e0e0;
+  outline-offset: -1px;
+}
+
+.id-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  -webkit-user-drag: none;
+}
+
+.id-continue {
+  position: absolute;
+  right: 7cqw;
+  bottom: 5cqw;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.6cqw;
+  min-height: 44px;
+  padding: 0 4cqw;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--on-red);
+  font-size: max(12px, 2.8cqw);
+  cursor: pointer;
+  transition: background-color 200ms var(--ease), transform 200ms var(--ease);
+}
+
+.id-continue:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.id-continue.is-pressed,
+.id-continue.is-pressed:hover {
+  background: var(--red);
+  color: var(--on-red);
+  transform: scale(0.96);
+}
+
+.id-continue:active {
+  transform: scale(0.97);
+}
+
+.id-continue:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.id-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+@keyframes id-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro::before { animation: none; }
+  .intro { transition: none; }
+  .id-wrap { animation: none; }
+  .id-card { transition: none; }
+}
+
+/* ---------- Casual photo ---------- */
+.casual {
+  margin-top: var(--section-y);
+  overflow: clip;
+}
+
+.casual + .footer {
+  margin-top: 0;
+}
+
+.casual-grid {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 255px);
+  align-items: end;
+  gap: clamp(24px, 5vw, 80px);
+}
+
+.casual-title {
+  align-self: center;
+  margin: 0 0 var(--section-y);
+  max-width: 9ch;
+}
+
+.casual-figure {
+  position: relative;
+  justify-self: end;
+  width: 100%;
+}
+
+.casual-figure img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 100%;
+  transition: transform 500ms var(--ease);
+  /* Sticker rim: a white outline built from offset copies, then a soft drop shadow. */
+  filter:
+    drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff)
+    drop-shadow(3.5px 3.5px 0 #fff) drop-shadow(-3.5px 3.5px 0 #fff) drop-shadow(3.5px -3.5px 0 #fff) drop-shadow(-3.5px -3.5px 0 #fff)
+    drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3));
+}
+
+.casual-figure:hover img {
+  transform: rotate(-2.5deg);
+}
+
+.casual-circle,
+.casual-half {
+  position: absolute;
+  display: block;
+}
+
+.casual-circle {
+  left: -22%;
+  bottom: 30%;
+  width: 96%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.casual-half {
+  right: -6%;
+  bottom: 0;
+  width: 34%;
+  aspect-ratio: 2 / 1;
+  border-radius: 999px 999px 0 0;
+  background: var(--ink);
+}
+
+@media (max-width: 767px) {
+  .casual-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .casual-title {
+    margin-bottom: 0;
+    max-width: none;
+  }
+
+  .casual-figure {
+    justify-self: center;
+    max-width: 255px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .casual-figure img { transition: none; }
+}
+
+/* ---------- TriageDesk pipeline map ---------- */
+.triage-stage {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  background: var(--cover-bg);
+  color: var(--cover-ink);
+}
+
+.triage-stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tp-rail,
+.tp-arrow,
+.tp-head,
+.tp-node rect {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.tp-rail { opacity: 0.16; stroke-dasharray: 3 6; }
+.tp-arrow,
+.tp-head { stroke: var(--red); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+.tp-node { opacity: 0; transform-box: fill-box; transition: opacity 400ms var(--ease); }
+.tp-node.is-on { opacity: 1; }
+.tp-node.is-hot rect { stroke: var(--red); }
+
+.tp-node text {
+  fill: currentColor;
+  text-anchor: middle;
+}
+
+.tp-title { font: 700 22px var(--font-label); text-transform: uppercase; letter-spacing: 0.04em; }
+.tp-sub { font: 500 14px var(--font-body); opacity: 0.7; }
+.tp-num { font: 500 14px var(--font-label); letter-spacing: 0.16em; fill: var(--red) !important; }
+
+.triage-replay {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.triage-replay:hover { background: var(--red); border-color: var(--red); color: #fff; }
+
+@media (max-width: 767px) {
+  .triage-stage { aspect-ratio: 2 / 1; }
 }

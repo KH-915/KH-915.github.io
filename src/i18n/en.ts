@@ -1,5 +1,22 @@
 const en = {
   skip: "Skip to content",
+  casual: {
+    titleA: "Thanks for",
+    titleB: "scrolling down.",
+    alt: "Khoi Cao standing and smiling in a backwards red cap, glasses and a black T-shirt",
+  },
+  intro: {
+    aria: "Introduction card",
+    name: "Cao Anh Khôi",
+    nameLabel: "Name",
+    dobLabel: "Date of birth",
+    dob: "28-07-2005",
+    studyLabel: "Studying",
+    study: "Computer Science, HCMUT",
+    photoAlt: "ID photo of Khoi Cao",
+    dragHint: "Kéo để xoay / Drag to rotate",
+    cont: "Continue",
+  },
   nav: {
     intro: "Introduction",
     work: "Selected work",
@@ -13,6 +30,9 @@ const en = {
     language: "Switch language",
   },
   hero: {
+    nameA: "CAO ANH",
+    photoAlt: "Portrait of Khoi Cao wearing glasses and a backwards red cap",
+    nameB: "KHÔI",
     meta: "Portfolio / 2026",
     role: "Creative software engineer",
     titleA: "Turning ideas",
@@ -38,7 +58,7 @@ const en = {
     label: "Selected work",
     title: "Things I've",
     titleAccent: "built.",
-    lead: "Four projects: a power-grid data app from my internship, a motion-capture tool, a tutoring platform and a wine-quality predictor. Each card says what I built and how it ended.",
+    lead: "Four projects: a power-grid data app from my internship, a support-ticket classifier, a tutoring platform and a wine-quality predictor. Each card says what I built and how it ended.",
     code: "Source code",
     demo: "Live demo",
     details: "View details",
@@ -50,6 +70,16 @@ const en = {
     drag: "Drag to orbit · click a camera to switch",
     zoom: "Zoom",
     cam: "CAM",
+  },
+  triage: {
+    aria: "Pipeline map: a ticket goes to the model, gets a category, then an agent checks it.",
+    replay: "Replay",
+    steps: [
+      { title: "Ticket", sub: "“Can’t log in”" },
+      { title: "Model", sub: "text classifier" },
+      { title: "Category", sub: "Account · 0.91" },
+      { title: "Agent check", sub: "confirm or fix" },
+    ],
   },
   projects: {
     triagedesk: {
