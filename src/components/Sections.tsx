@@ -175,7 +175,7 @@ export function Contact() {
       <div className="container">
         <header className="section-header" data-reveal>
           <p className="section-index mono">
-            <span className="accent">06</span>
+            <span className="accent">07</span>
             <span>{t.contact.label}</span>
           </p>
           <h2 className="display section-title">

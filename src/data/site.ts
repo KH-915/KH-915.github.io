@@ -1,7 +1,7 @@
 // Contact details and links. Replace the TODO values before deploying.
 export const site = {
   name: "Khoi Cao",
-  email: "ak28072005@gmail.com",
+  email: "kh915.dev@gmail.com",
   github: "https://github.com/KH-915",
   // Empty values hide their links. Fill them in to show them.
   linkedin: "https://linkedin.com/in/kh%C3%B4i-cao-anh-87a069448",
@@ -11,5 +11,5 @@ export const site = {
   formEndpoint: "",
 };
 
-export const sections = ["intro", "work", "about", "capabilities", "education", "contact"] as const;
+export const sections = ["intro", "work", "about", "capabilities", "education", "services", "contact"] as const;
 export type SectionId = (typeof sections)[number];

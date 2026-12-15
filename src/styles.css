@@ -2318,3 +2318,445 @@ html.has-custom-cursor select {
   outline: 2px solid var(--red);
   outline-offset: 3px;
 }
+
+/* ---------- Services ---------- */
+.svc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(20px, 3vw, 40px);
+  max-width: 1080px;
+}
+
+.svc-card {
+  --card-bg: var(--surface);
+  --card-ink: var(--ink);
+  --card-muted: var(--muted);
+  --card-line: var(--border);
+}
+
+/* The featured plan is an ink block, so it flips with the theme like the section labels. */
+.svc-card.is-featured {
+  --card-bg: var(--ink);
+  --card-ink: var(--bg);
+  --card-muted: color-mix(in srgb, var(--bg) 70%, var(--ink));
+  --card-line: color-mix(in srgb, var(--bg) 22%, var(--ink));
+}
+
+.svc-card-inner {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  gap: 20px;
+  width: 100%;
+  height: 100%;
+  padding: clamp(28px, 3vw, 44px);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius);
+  background: var(--card-bg);
+  color: var(--card-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 320ms var(--ease), border-color 320ms var(--ease);
+}
+
+.svc-card-inner:hover {
+  transform: translateY(-4px);
+  border-color: var(--red);
+}
+
+.svc-name {
+  font: 700 clamp(28px, 2.6vw, 36px) / 1.1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.svc-tagline {
+  color: var(--card-muted, var(--muted));
+  max-width: 40ch;
+}
+
+.svc-list {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.svc-list li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.svc-check {
+  margin-top: 0.3em;
+  color: var(--red);
+  stroke-width: 2;
+}
+
+.svc-facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--card-line);
+}
+
+.svc-facts dt {
+  color: var(--card-muted);
+  font-size: 12px;
+}
+
+.svc-facts dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+
+.svc-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--on-red);
+}
+
+.svc-cta .icon {
+  transition: transform 180ms var(--ease);
+}
+
+.svc-card-inner:hover .svc-cta .icon {
+  transform: translateX(3px);
+}
+
+/* Modal */
+.svc-modal {
+  width: min(920px, calc(100vw - 32px));
+}
+
+.svc-modal-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px clamp(16px, 3vw, 24px);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* Segmented switch; the thumb slides under the active plan. */
+.svc-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+}
+
+.svc-switch-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: var(--red);
+  transform: translateX(calc(var(--at) * 100%));
+  transition: transform 480ms var(--ease);
+}
+
+.svc-switch button {
+  position: relative;
+  min-height: 44px;
+  padding: 0 clamp(14px, 2.4vw, 26px);
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 300ms var(--ease);
+}
+
+.svc-switch button[aria-pressed="true"] {
+  color: var(--on-red);
+}
+
+.svc-switch button[aria-pressed="false"]:hover {
+  color: var(--ink);
+}
+
+/* Same footprint as the old labelled close pill, with a heavier cross instead of the word. */
+.svc-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 76px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
+}
+
+.svc-close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.svc-close:hover {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--on-red);
+}
+
+.svc-modal-body {
+  display: grid;
+  padding: clamp(28px, 4vw, 48px);
+}
+
+.svc-modal-body > * {
+  animation: svc-rise 560ms var(--ease) both;
+}
+
+.svc-modal-body > :nth-child(2) { animation-delay: 50ms; }
+.svc-modal-body > :nth-child(3) { animation-delay: 100ms; }
+.svc-modal-body > :nth-child(4) { animation-delay: 150ms; }
+.svc-modal-body > :nth-child(5) { animation-delay: 200ms; }
+.svc-modal-body > :nth-child(6) { animation-delay: 250ms; }
+.svc-modal-body > :nth-child(7) { animation-delay: 300ms; }
+
+.svc-intro {
+  display: grid;
+  gap: 14px;
+  padding-bottom: clamp(28px, 4vw, 40px);
+}
+
+/* Swiss rows: each heading sits in its own margin column, a hairline separates the parts. */
+.svc-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) 3fr;
+  gap: 16px clamp(24px, 4vw, 48px);
+  padding: clamp(24px, 3vw, 32px) 0;
+  border-top: 1px solid var(--border);
+}
+
+.svc-h {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font: 700 17px / 1.3 var(--font-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.svc-h::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--red);
+}
+
+.svc-copy {
+  max-width: 62ch;
+}
+
+.svc-stack {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px clamp(20px, 3vw, 32px);
+  margin: 0;
+}
+
+.svc-stack dt {
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.svc-stack dd {
+  margin: 0;
+}
+
+/* Pipeline: the rail draws down, then each step's node and text ease in after it. */
+.svc-pipeline {
+  --step: 170ms;
+  position: relative;
+  display: grid;
+  gap: 28px;
+}
+
+.svc-pipeline::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 15px;
+  width: 2px;
+  background: var(--ink);
+  transform-origin: top;
+  animation: svc-draw calc(var(--n) * var(--step) + 200ms) var(--ease) 200ms both;
+}
+
+.svc-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.svc-node {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  font: 800 14px / 1 var(--font-display);
+  animation: svc-pop 420ms var(--ease) both;
+  animation-delay: calc(260ms + var(--i) * var(--step));
+}
+
+.svc-step:last-child .svc-node {
+  background: var(--red);
+  color: var(--on-red);
+}
+
+.svc-step > div {
+  display: grid;
+  gap: 10px;
+  padding-top: 3px;
+  animation: svc-slide 520ms var(--ease) both;
+  animation-delay: calc(300ms + var(--i) * var(--step));
+}
+
+.svc-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+}
+
+.svc-step-head strong {
+  font: 700 19px/1.3 var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.svc-points {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.svc-points li {
+  position: relative;
+  padding-left: 18px;
+  max-width: 62ch;
+}
+
+.svc-points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.68em;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+}
+
+.svc-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 28px;
+  padding-left: 50px;
+}
+
+.svc-cost-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.svc-cost-body > div {
+  display: grid;
+  gap: 4px;
+  max-width: 38ch;
+}
+
+.svc-price {
+  font: 700 22px / 1.3 var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+@keyframes svc-rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes svc-draw {
+  from { transform: scaleY(0); }
+}
+
+@keyframes svc-pop {
+  from { opacity: 0; transform: scale(0.4); }
+}
+
+@keyframes svc-slide {
+  from { opacity: 0; transform: translateX(14px); }
+}
+
+@media (max-width: 767px) {
+  .svc-grid,
+  .svc-row,
+  .svc-stack {
+    grid-template-columns: 1fr;
+  }
+
+  .svc-switch button {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .svc-close {
+    width: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svc-card-inner,
+  .svc-switch-thumb {
+    transition: none;
+  }
+
+  .svc-card-inner:hover {
+    transform: none;
+  }
+
+  .svc-modal-body > *,
+  .svc-pipeline::before,
+  .svc-node,
+  .svc-step > div {
+    animation: none;
+  }
+}

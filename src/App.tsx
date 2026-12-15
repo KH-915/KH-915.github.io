@@ -5,6 +5,7 @@ import { Casual } from "./components/Casual";
 import { Hero } from "./components/Hero";
 import { Navbar } from "./components/Navbar";
 import { About, Capabilities, Contact, Education, Footer } from "./components/Sections";
+import { Services } from "./components/Services";
 import { Work } from "./components/Work";
 import { useReveal } from "./hooks";
 import { usePrefs } from "./providers/Preferences";
@@ -39,6 +40,7 @@ export default function App() {
         <About />
         <Capabilities />
         <Education />
+        <Services />
         <Contact />
       </main>
       <Casual />
