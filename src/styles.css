@@ -1177,7 +1177,10 @@ html.has-custom-cursor select {
   .nav-drawer.is-open {
     display: block;
     position: fixed;
-    inset: 64px 0 0;
+    /* Explicit height, not bottom: 0. Once scrolled, the navbar's backdrop-filter makes it the
+       containing block (Safari applies the -webkit- one), and bottom: 0 would shrink the drawer to the bar. */
+    inset: 64px 0 auto;
+    height: calc(100dvh - 64px);
     padding: 24px var(--gutter);
     background: var(--bg);
     border-top: 1px solid var(--border);
